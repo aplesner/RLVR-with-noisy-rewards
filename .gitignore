@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Downloaded separately; see examples/mbpp_rlvr/README.md.
+examples/mbpp_rlvr/assets/

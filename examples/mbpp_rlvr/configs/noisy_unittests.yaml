@@ -1,0 +1,31 @@
+# Executed unit tests with injected label noise.
+#
+# noise.type:
+#   unit_test       flip each test outcome independently with prob p   (per-sample)
+#   sample_rollout  with prob p, flip a whole rollout's score          (per-sample)
+#   group_unit_test one flip decision per test-case index, shared by the group
+#   group_rollout   with prob p, flip every rollout in the group
+#
+# The two group_* modes need --group-rm, which means:
+#   * point --custom-rm-path at examples.mbpp_rlvr.rewards.group_reward_func
+#   * drop --eval-config / --eval-interval, because slime asserts
+#     `not args.group_rm` in its eval path
+# run_qwen3_8B.sh does both automatically when it sees a group_* type here.
+mbpp_rlvr:
+  variant: noisy
+  no_code_block_score: -0.25
+  max_concurrency: 96
+
+  sandbox:
+    mode: wasm # fail closed; see README before selecting auto/subprocess
+    wasm_python_path: null
+    timeout_seconds: 3
+    memory_kb: 100000
+    max_output_bytes: 1000000
+
+  noise:
+    type: group_rollout
+    p: 0.1
+    # true => the flip mask is derived from the unit tests, so a prompt is
+    # mislabelled the same way every epoch instead of resampled.
+    fixed: false

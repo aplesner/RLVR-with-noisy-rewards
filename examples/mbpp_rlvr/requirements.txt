@@ -1,0 +1,3 @@
+# Required by the fail-closed WASM sandbox used in all shipped configs.
+# The CPython WASI binary is downloaded separately; see README.md.
+wasmtime>=21.0.0

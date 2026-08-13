@@ -1,0 +1,26 @@
+# Side-by-side evaluation for LLM-as-a-judge runs.
+#
+# Both datasets read the same MBPP validation prompts. The first executes tests;
+# the second asks the configured judge. This is not
+# compatible with --group-rm (current slime rejects group RM during eval).
+eval:
+  defaults:
+    input_key: question
+    label_key: unit_tests
+    apply_chat_template: true
+    n_samples_per_eval_prompt: 16
+    max_response_len: 8192
+    temperature: 0.7
+    top_p: 1.0
+  datasets:
+    - name: mbpp_unittests
+      path: /root/mbpp/mbpp-validation.jsonl
+      custom_rm_path: examples.mbpp_rlvr.rewards.unittests_reward_func
+      metadata_overrides:
+        mbpp_phase: eval
+
+    - name: mbpp_unittests_laaj
+      path: /root/mbpp/mbpp-validation.jsonl
+      custom_rm_path: examples.mbpp_rlvr.rewards.laaj_reward_func
+      metadata_overrides:
+        mbpp_phase: eval

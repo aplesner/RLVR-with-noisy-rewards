@@ -1,0 +1,23 @@
+# slime's own --eval-config schema (see slime/utils/eval_config.py).
+#
+# Each dataset entry may carry its own custom_rm_path, which slime puts on
+# sample.custom_rm_path and checks BEFORE args.custom_rm_path. LAAJ runs use
+# eval_mbpp_laaj.yaml to score executed and judge rewards side by side.
+#
+# Incompatible with --group-rm: slime asserts `not args.group_rm` in the eval
+# path, so the group_* noise modes cannot use this file.
+eval:
+  defaults:
+    input_key: question
+    label_key: unit_tests
+    apply_chat_template: true
+    n_samples_per_eval_prompt: 16
+    max_response_len: 8192
+    temperature: 0.7
+    top_p: 1.0
+  datasets:
+    - name: mbpp_unittests
+      path: /root/mbpp/mbpp-validation.jsonl
+      custom_rm_path: examples.mbpp_rlvr.rewards.unittests_reward_func
+      metadata_overrides:
+        mbpp_phase: eval

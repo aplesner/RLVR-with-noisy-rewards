@@ -1,0 +1,45 @@
+# LLM-as-a-judge: a judge model decides whether each assert would pass, instead
+# of executing the code.
+#
+# The API key comes from $MBPP_JUDGE_API_KEY or $OPENAI_API_KEY. Never put it
+# here: slime copies args into the W&B run config.
+#
+# To judge with a self-hosted model, serve it on separate/reserved GPUs:
+#   CUDA_VISIBLE_DEVICES=<judge-gpus> python -m sglang.launch_server \
+#     --model-path Qwen/Qwen3-8B --port 30000
+#   then set judge.api_base below. The 8-GPU launcher itself reserves no judge GPU.
+mbpp_rlvr:
+  variant: laaj
+  no_code_block_score: -0.25
+  max_concurrency: 96
+
+  sandbox:
+    mode: wasm # fail closed; see README before selecting auto/subprocess
+    wasm_python_path: null
+    timeout_seconds: 3
+    memory_kb: 100000
+    max_output_bytes: 1000000
+
+  judge:
+    model: gpt-5-nano
+    api_base: null # set => "local" mode: reasoning_effort is not sent
+    temperature: 0.0
+    reasoning_effort: low
+    # binary     | bool pass/fail            -> 1.0 / 0.0
+    # confidence | 0-100 confidence          -> confidence / 100
+    # logprob    | P(true) at the bool token -> cannot batch
+    # combined   | verdict + confidence      -> confidence in the "pass" outcome
+    scoring_mode: binary
+    batch_judge: true # one call scores all test cases; forced off for logprob
+    top_logprobs: 5
+    concurrency: 96 # judge calls, separate from sandbox concurrency
+    max_retries: 5
+    timeout_s: 300
+    # During training, also execute the real tests to score the judge against
+    # ground truth. Does not affect the reward. Skipped during eval.
+    run_ground_truth_tests: true
+    # Optional cost accounting; omitted from metrics when unset.
+    price_per_1m_input: null
+    price_per_1m_output: null
+    # Optional: append one JSON line of judge metrics per step.
+    metrics_jsonl: null

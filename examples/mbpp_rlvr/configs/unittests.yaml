@@ -1,0 +1,20 @@
+# Executed unit tests: reward = fraction of MBPP asserts the generated code passes.
+# Passed to slime as --custom-config-path; slime setattr()s every top-level key
+# onto `args`, so this arrives as args.mbpp_rlvr.
+#
+# Do NOT put API keys here: slime copies args into the W&B run config.
+mbpp_rlvr:
+  variant: unittests
+  no_code_block_score: -0.25
+  # slime applies no concurrency limit around reward calls, so this is the only
+  # thing stopping a whole rollout batch from forking at once.
+  max_concurrency: 96
+
+  sandbox:
+    # Fail closed. `auto` and `subprocess` permit host code execution and must
+    # only be selected explicitly inside a disposable container or VM.
+    mode: wasm # wasm | auto | subprocess
+    wasm_python_path: null # else $MBPP_WASM_PYTHON_PATH, else assets/python-3.12.0.wasm
+    timeout_seconds: 3
+    memory_kb: 100000
+    max_output_bytes: 1000000

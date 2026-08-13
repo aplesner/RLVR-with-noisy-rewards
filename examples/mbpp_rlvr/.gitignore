@@ -1,0 +1,3 @@
+# The CPython WASI binary is ~26 MB and is downloaded, not vendored.
+# See README.md ("Sandboxing") for the download command and checksum.
+assets/
